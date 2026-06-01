@@ -18,12 +18,21 @@ export default async function AdminPage() {
     );
   }
 
-  const { data: staff } = await supabase
+  const { data: staffRaw } = await supabase
     .from("profiles")
     .select("id, full_name, role, location_id, created_at, locations(name)")
     .order("created_at");
 
+  const staff = (staffRaw ?? []) as Array<{
+    id: string;
+    full_name: string;
+    role: string;
+    location_id: string | null;
+    created_at: string;
+    locations: { name: string } | null;
+  }>;
+
   const { data: locations } = await supabase.from("locations").select("id, name").order("name");
 
-  return <AdminClient staff={staff ?? []} locations={locations ?? []} />;
+  return <AdminClient staff={staff} locations={locations ?? []} />;
 }
